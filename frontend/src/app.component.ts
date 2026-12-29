@@ -83,7 +83,7 @@ interface TokenRef {
 
 
 
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.css', './game-ui.css']
 
 
 
@@ -4197,19 +4197,19 @@ this.startTurnClock();
 
 
 
-      'translate(calc(-50% - 5px), calc(-50% - 5px))',
+      'translate(calc(-50% - 28%), calc(-50% - 28%))',
 
 
 
-      'translate(calc(-50% + 5px), calc(-50% + 5px))',
+      'translate(calc(-50% + 28%), calc(-50% + 28%))',
 
 
 
-      'translate(calc(-50% + 5px), calc(-50% - 5px))',
+      'translate(calc(-50% + 28%), calc(-50% - 28%))',
 
 
 
-      'translate(calc(-50% - 5px), calc(-50% + 5px))'
+      'translate(calc(-50% - 28%), calc(-50% + 28%))'
 
 
 
@@ -4224,6 +4224,15 @@ this.startTurnClock();
   }
 
 
+
+  startColor(index: number): string {
+    const player = this.starts.indexOf(index);
+    return player < 0 ? '' : this.colorNames[player];
+  }
+
+  tokenLabel(playerIndex: number, tokenIndex: number): string {
+    return `${this.getPlayerColorName(playerIndex)} token ${tokenIndex + 1}`;
+  }
 
   isStartPosition(index: number): boolean {
 
