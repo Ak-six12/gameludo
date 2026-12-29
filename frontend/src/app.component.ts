@@ -18,7 +18,8 @@ import { firstValueFrom } from 'rxjs';
 
 
 
-import * as Stomp from 'stompjs';
+import { Stomp } from 'stompjs/lib/stomp.js';
+import { API_URL, WS_URL } from './server-config';
 
 
 
@@ -858,7 +859,7 @@ async loginWithMobile(): Promise<void> {
 
       const response: any = await firstValueFrom(
 
-        this.http.post('http://localhost:8080/api/auth/mobile', {
+        this.http.post(`${API_URL}/api/auth/mobile`, {
 
           mobile: this.mobileNumber.trim()
 
@@ -1230,7 +1231,7 @@ async saveProfile(): Promise<void> {
 
 
 
-        'http://localhost:8080/api/auth/profile',
+        `${API_URL}/api/auth/profile`,
 
 
 
@@ -1354,7 +1355,7 @@ async loginWithGoogleCredential(
 
 
 
-        'http://localhost:8080/api/auth/google',
+        `${API_URL}/api/auth/google`,
 
 
 
@@ -1568,7 +1569,7 @@ async loginWithGoogleCredential(
 
 
 
-        this.http.post('http://localhost:8080/api/game/rooms', {
+        this.http.post(`${API_URL}/api/game/rooms`, {
 
 
 
@@ -1660,7 +1661,7 @@ async loginWithGoogleCredential(
 
 
 
-          `http://localhost:8080/api/game/rooms/${code}/join`,
+          `${API_URL}/api/game/rooms/${code}/join`,
 
 
 
@@ -1732,7 +1733,7 @@ async loginWithGoogleCredential(
 
 
 
-      new WebSocket('ws://localhost:8080/ws')
+      new WebSocket(WS_URL)
 
 
 
@@ -2048,7 +2049,7 @@ this.client.subscribe(
 
 
 
-          `http://localhost:8080/api/game/rooms/${this.room}/roll?playerId=${this.myId}`,
+          `${API_URL}/api/game/rooms/${this.room}/roll?playerId=${this.myId}`,
 
 
 
@@ -2556,7 +2557,7 @@ this.client.subscribe(
 
 
 
-          `http://localhost:8080/api/game/rooms/${this.room}/move/${tokenIndex}?playerId=${this.myId}`,
+          `${API_URL}/api/game/rooms/${this.room}/move/${tokenIndex}?playerId=${this.myId}`,
 
 
 
