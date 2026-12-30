@@ -234,90 +234,6 @@
 
 
 
-  <!-- HEADER -->
-
-
-
-  <section class="top" *ngIf="game">
-
-
-
-    <div>
-
-
-
-      <h1>🎲 Ludo Online</h1>
-
-
-
-      <div class="room-info" *ngIf="game">
-
-
-
-        <span>Room:</span>
-
-
-
-        <strong>{{ game.roomCode }}</strong>
-
-
-
-        <button
-
-
-
-          type="button"
-
-
-
-          class="copy-room-button"
-
-
-
-          (click)="copyRoomCode()"
-
-
-
-        >
-
-
-
-          {{ copiedRoom ? '✓ Copied' : '📋 Copy' }}
-
-
-
-        </button>
-
-
-
-      </div>
-
-
-
-    </div>
-
-
-
-    <div class="connection" *ngIf="game">
-
-
-
-      ● Online
-
-
-
-    </div>
-
-
-
-  </section>
-
-
-
-  <!-- LOBBY -->
-
-
-
   <!-- HOME SCREEN -->
 
 
@@ -399,9 +315,9 @@
 
           <div class="guardian-info">
 
-            <strong>GREEN GUARDIAN</strong>
+            <strong>GREEN HOME</strong>
 
-            <span>RED HOME</span>
+            <span>Dino team</span>
 
           </div>
 
@@ -415,9 +331,9 @@
 
           <div class="guardian-info">
 
-            <strong>BLUE GUARDIAN</strong>
+            <strong>BLUE HOME</strong>
 
-            <span>YELLOW HOME</span>
+            <span>Dino team</span>
 
           </div>
 
@@ -718,1592 +634,171 @@
 
 
   <!-- GAME -->
-
-
-
   <section *ngIf="screen === 'game' && game" class="game">
 
-
-
-    <!-- ROOM CODE - always visible inside the game screen -->
-
-
-
-    <div class="game-room-header">
-
-
-
-      <div class="game-room-title">
-
-
-
-        <span class="game-room-icon">🎲</span>
-
-
-
-        <div>
-
-
-
-          <small>LUDO ONLINE</small>
-
-
-
-          <strong>Room: {{ game.roomCode || room }}</strong>
-
-
-
-        </div>
-
-
-
+    <header class="g-bar">
+      <span class="g-logo">🎲 GAME <b>LUDO</b></span>
+      <div class="g-room">
+        <span>Room</span> <strong>{{ game.roomCode || room }}</strong>
+        <button type="button" class="g-copy" (click)="copyRoomCode()" aria-label="Copy room code">
+          {{ copiedRoom ? '✓ Copied' : 'Copy' }}
+        </button>
       </div>
+    </header>
 
-
-
-      <button
-
-
-
-        type="button"
-
-
-
-        class="game-room-copy"
-
-
-
-        (click)="copyRoomCode()"
-
-
-
-        [attr.aria-label]="copiedRoom ? 'Room code copied' : 'Copy room code'"
-
-
-
+    <!-- PLAYER CARDS: each one sits beside its own home -->
+    <ng-container *ngFor="let pi of [0,1,2,3]">
+      <article
+        *ngIf="game.players[pi] as p; else emptySeat"
+        class="seat"
+        [ngClass]="getPlayerColorName(pi)"
+        [class.active]="isCurrentPlayer(pi) && game.status === 'PLAYING'"
+        [class.out]="p.defeated"
       >
-
-
-
-        {{ copiedRoom ? '✓ Copied' : '📋 Copy' }}
-
-
-
-      </button>
-
-
-
-    </div>
-
-
-
-    <!-- PLAYERS -->
-
-
-
-    <div class="players">
-
-
-
-      <div
-
-
-
-        *ngFor="let p of game.players; let pi = index"
-
-
-
-        class="player-card"
-
-
-
-        [class.active]="game.currentPlayer === pi"
-
-
-
-        [class.me]="p.id === myId"
-
-
-
-     >
-
-
-
-        <span
-
-
-
-          class="dot"
-
-
-
-          [style.background]="getPlayerColor(pi)"
-
-
-
-       ></span>
-
-
-
-        <div class="player-info">
-
-
-
-          <strong>
-
-
-
-            {{ p.name }}
-
-
-
-            <span
-
-
-
-              class="you"
-
-
-
-              *ngIf="p.id === myId"
-
-
-
-           >
-
-
-
-              YOU
-
-
-
-            </span>
-
-
-
-          </strong>
-
-
-
-         <small>
-
-
-
-            {{ p.finished }}/4 finished
-
-
-
-          </small>
-
-
-
-          <div
-
-
-
-            class="turn-info"
-
-
-
-            *ngIf="isCurrentPlayer(pi) && game.status === 'PLAYING'"
-
-
-
-          >
-
-
-
-            <span
-
-
-
-              class="turn-timer"
-
-
-
-              [ngClass]="getTurnTimerClass()"
-
-
-
-            >
-
-
-
-              {{ getTurnSeconds() }}s
-
-
-
-            </span>
-
-
-
-            <span class="timeout-count">
-
-
-
-              {{ getTimeoutCount(pi) }}/5 timeouts
-
-
-
-            </span>
-
-
-
-          </div>
-
-
-
-          <div
-
-
-
-            class="turn-progress"
-
-
-
-            *ngIf="isCurrentPlayer(pi) && game.status === 'PLAYING'"
-
-
-
-          >
-
-
-
-            <span
-
-
-
-              [style.width.%]="getTurnProgress()"
-
-
-
-            ></span>
-
-
-
-          </div>
-
-
-
+        <div
+          class="seat-face"
+          [ngClass]="isCurrentPlayer(pi) ? getTurnTimerClass() : ''"
+          [style.--p]="isCurrentPlayer(pi) && game.status === 'PLAYING' ? getTurnProgress() : 0"
+        >
+          <span>{{ p.id === myId ? getCharacterEmoji() : p.name.charAt(0).toUpperCase() }}</span>
         </div>
-
-
-
-        <span
-
-
-
-          class="turn-dot"
-
-
-
-          *ngIf="
-
-
-
-            game.currentPlayer === pi &&
-
-
-
-            game.status !== 'FINISHED'
-
-
-
-          "
-
-
-
-       >
-
-
-
-          ●
-
-
-
-        </span>
-
-
-
-      </div>
-
-
-
-    </div>
-
-
+        <div class="seat-info">
+          <div class="seat-name"><span>{{ p.name }}</span><em *ngIf="p.id === myId">YOU</em></div>
+          <div class="seat-goals" [attr.aria-label]="p.finished + ' of 4 tokens finished'">
+            <i *ngFor="let n of [1,2,3,4]" [class.done]="p.finished >= n"></i>
+          </div>
+          <div class="seat-note">
+            <ng-container *ngIf="p.defeated">Out of the game</ng-container>
+            <ng-container *ngIf="!p.defeated && isCurrentPlayer(pi) && game.status === 'PLAYING'">{{ getTurnSeconds() }}s left · </ng-container>
+            <ng-container *ngIf="!p.defeated">Missed {{ getTimeoutCount(pi) }}/5</ng-container>
+          </div>
+        </div>
+      </article>
+      <ng-template #emptySeat>
+        <article class="seat empty" [ngClass]="getPlayerColorName(pi)">
+          <div class="seat-face"><span>+</span></div>
+          <div class="seat-info"><div class="seat-name"><span>Open seat</span></div></div>
+        </article>
+      </ng-template>
+    </ng-container>
 
     <!-- BOARD -->
+    <div class="board-frame">
+      <div class="board">
 
-
-
-    <div class="board-wrapper">
-
-
-
-      <div class="board-shell">
-
-
-
-        <div class="board">
-
-
-
-          <!-- 15 x 15 BASE CELLS -->
-
-
-
-          <ng-container
-
-
-
-            *ngFor="let row of [].constructor(15); let r = index"
-
-
-
-         >
-
-
-
-            <ng-container
-
-
-
-              *ngFor="let col of [].constructor(15); let c = index"
-
-
-
-           >
-
-
-
-              <div
-
-
-
-                class="cell"
-
-
-
-                [class.home-green]="r < 6 && c < 6"
-
-
-
-                [class.home-yellow]="r < 6 && c>= 9"
-
-
-
-                [class.home-red]="r>= 9 && c < 6"
-
-
-
-                [class.home-blue]="r>= 9 && c>= 9"
-
-
-
-             ></div>
-
-
-
-            </ng-container>
-
-
-
+        <div
+          *ngFor="let cell of track"
+          class="track-cell"
+          [ngClass]="startColor(cell.index)"
+          [class.start-cell]="isStartPosition(cell.index)"
+          [class.safe-cell]="isSafePosition(cell.index)"
+          [style.gridRow]="cell.row + 1"
+          [style.gridColumn]="cell.col + 1"
+        >
+          <span class="start-arrow" *ngIf="isStartPosition(cell.index)">{{ startArrow(cell.index) }}</span>
+          <span class="safe-star" *ngIf="isSafePosition(cell.index) && !isStartPosition(cell.index)">★</span>
+          <ng-container *ngIf="trackTokens(cell.index) as tokens">
+            <button
+              *ngFor="let token of tokens; let ti = index"
+              type="button"
+              class="token"
+              [ngClass]="getPlayerColorName(token.playerIndex)"
+              [class.stacked]="tokens.length > 1"
+              [class.movable]="canMove(token.tokenIndex, token.playerIndex)"
+              [style.transform]="getStackTransform(tokens.length, ti)"
+              [attr.aria-disabled]="!canMove(token.tokenIndex, token.playerIndex)"
+              [attr.aria-label]="tokenLabel(token.playerIndex, token.tokenIndex)"
+              (click)="move(token.tokenIndex, token.playerIndex)"
+            ></button>
           </ng-container>
+        </div>
 
-
-
-          <!-- COMMON TRACK -->
-
-
-
+        <ng-container *ngFor="let pi of [0,1,2,3]">
+          <!-- FINISH LANE -->
           <div
-
-
-
-            *ngFor="let cell of track"
-
-
-
-            class="track-cell"
-
-
-
-            [class.start-cell]="isStartPosition(cell.index)"
-
-
-
-            [class.safe-cell]="isSafePosition(cell.index)"
-
-
-
-            [style.gridRow]="cell.row + 1"
-
-
-
-            [style.gridColumn]="cell.col + 1"
-
-
-
-         >
-
-
-
-            <span
-
-
-
-              class="start-arrow"
-
-
-
-              *ngIf="isStartPosition(cell.index)"
-
-
-
-           >
-
-
-
-              {{ startArrow(cell.index) }}
-
-
-
-            </span>
-
-
-
-            <span
-
-
-
-              class="safe-star"
-
-
-
-              *ngIf="
-
-
-
-                isSafePosition(cell.index) &&
-
-
-
-                !isStartPosition(cell.index)
-
-
-
-              "
-
-
-
-           >
-
-
-
-              ★
-
-
-
-            </span>
-
-
-
-           <button
-
-
-
-  *ngFor="
-
-
-
-    let token of trackTokens(cell.index);
-
-
-
-    let ti = index
-
-
-
-  "
-
-
-
-  type="button"
-
-
-
-  class="token"
-
-
-
-  [ngClass]="getPlayerColorName(token.playerIndex)"
-
-
-
-  [style.background]="
-
-
-
-    getPlayerColor(token.playerIndex)
-
-
-
-  "
-
-
-
-  [style.transform]="
-
-
-
-    getStackTransform(
-
-
-
-      trackTokens(cell.index).length,
-
-
-
-      ti
-
-
-
-    )
-
-
-
-  "
-
-
-
-  [class.movable]="
-
-
-
-    canMove(
-
-
-
-      token.tokenIndex,
-
-
-
-      token.playerIndex
-
-
-
-    )
-
-
-
-  "
-
-
-
-  [attr.aria-disabled]="
-
-
-
-    !canMove(
-
-
-
-      token.tokenIndex,
-
-
-
-      token.playerIndex
-
-
-
-    )
-
-
-
-  "
-
-
-
-  (click)="move(
-
-
-
-    token.tokenIndex,
-
-
-
-    token.playerIndex
-
-
-
-  )"
-
-
-
->
-
-
-
-  {{ token.tokenIndex + 1 }}
-
-
-
-</button>
-
-
-
-          </div>
-
-
-
-          <!-- FINISH LANES -->
-
-
-
-          <ng-container
-
-
-
-            *ngFor="let pi of [0,1,2,3]"
-
-
-
-         >
-
-
-
-            <div
-
-
-
-              *ngFor="
-
-
-
-                let lane of finishLanes[getFinishLaneIndex(pi)];
-
-
-
-                let li = index
-
-
-
-              "
-
-
-
-              class="finish-cell"
-
-
-
-              [ngClass]="
-
-
-
-                getPlayerColorName(pi) + '-lane'
-
-
-
-              "
-
-
-
-              [style.gridRow]="lane.row + 1"
-
-
-
-              [style.gridColumn]="lane.col + 1"
-
-
-
-           >
-
-
-
+            *ngFor="let lane of finishLanes[getFinishLaneIndex(pi)]; let li = index"
+            class="finish-cell"
+            [ngClass]="getPlayerColorName(pi)"
+            [style.gridRow]="lane.row + 1"
+            [style.gridColumn]="lane.col + 1"
+          >
+            <ng-container *ngIf="finishTokens(pi, li) as tokens">
               <button
-
-
-
-  *ngFor="
-
-
-
-    let token of finishTokens(pi, li);
-
-
-
-    let ti = index
-
-
-
-  "
-
-
-
-  type="button"
-
-
-
-  class="token"
-
-
-
-  [ngClass]="getPlayerColorName(pi)"
-
-
-
-  [style.background]="
-
-
-
-    getPlayerColor(pi)
-
-
-
-  "
-
-
-
-  [style.transform]="
-
-
-
-    getStackTransform(
-
-
-
-      finishTokens(pi, li).length,
-
-
-
-      ti
-
-
-
-    )
-
-
-
-  "
-
-
-
-  [class.movable]="
-
-
-
-    canMove(
-
-
-
-      token.tokenIndex,
-
-
-
-      pi
-
-
-
-    )
-
-
-
-  "
-
-
-
-  [attr.aria-disabled]="
-
-
-
-    !canMove(
-
-
-
-      token.tokenIndex,
-
-
-
-      pi
-
-
-
-    )
-
-
-
-  "
-
-
-
-  (click)="move(
-
-
-
-    token.tokenIndex,
-
-
-
-    pi
-
-
-
-  )"
-
-
-
->
-
-
-
-  {{ token.tokenIndex + 1 }}
-
-
-
-</button>
-
-
-
-            </div>
-
-
-
-          </ng-container>
-
-
-
-          <!-- FOUR FIXED HOME AREAS -->
-
-
-
-          <ng-container
-
-
-
-            *ngFor="let pi of [0,1,2,3]"
-
-
-
-         >
-
-
-
-            <div
-
-
-
-              class="home-area"
-
-
-
-              [ngClass]="getHomeClass(pi)"
-
-
-
-           >
-
-
-
-              <div class="home-inner">
-
-
-
-                <div
-
-
-
-                  class="home-slot"
-
-
-
-                  *ngFor="
-
-
-
-                    let tokenIndex of [0,1,2,3]
-
-
-
-                  "
-
-
-
-               >
-
-
-
-                  <button
-
-
-
-                    *ngIf="
-
-
-
-                      homeTokenVisible(
-
-
-
-                        pi,
-
-
-
-                        tokenIndex
-
-
-
-                      )
-
-
-
-                    "
-
-
-
-                    class="home-token"
-
-
-
-                    [ngClass]="
-
-
-
-                      getPlayerColorName(pi)
-
-
-
-                    "
-
-
-
-                    [style.background]="
-
-
-
-                      getPlayerColor(pi)
-
-
-
-                    "
-
-
-
-                    [class.movable]="
-
-
-
-                      canMove(
-
-
-
-                        tokenIndex,
-
-
-
-                        pi
-
-
-
-                      )
-
-
-
-                    "
-
-
-
-                    [attr.aria-disabled]="
-
-
-
-  !canMove(
-
-
-
-    tokenIndex,
-
-
-
-    pi
-
-
-
-  )
-
-
-
-"
-
-
-
-(click)="move(
-
-
-
-  tokenIndex,
-
-
-
-  pi
-
-
-
-)"
-
-
-
-                 >
-
-
-
-                    {{ tokenIndex + 1 }}
-
-
-
-                  </button>
-
-
-
-                </div>
-
-
-
-              </div>
-
-
-
-            </div>
-
-
-
-          </ng-container>
-
-
-
-          <!-- CENTER / FINISH PEAK -->
-
-
-
-          <div class="center">
-
-
-
-            <div class="center-green"></div>
-
-
-
-            <div class="center-yellow"></div>
-
-
-
-            <div class="center-red"></div>
-
-
-
-            <div class="center-blue"></div>
-
-
-
-            <ng-container *ngFor="let token of centerFinishedTokens(); let i = index; trackBy: trackCenterToken">
-
-
-
-              <div
-
-
-
-                class="center-finished-coin"
-
-
-
-                [ngClass]="[
-
-
-
-                  getPlayerColorName(token.playerIndex),
-
-
-
-                  'coin-' + (i + 1),
-
-
-
-                  centerCoinClass(token.playerIndex, token.tokenIndex)
-
-
-
-                ]"
-
-
-
-                [style.background]="getPlayerColor(token.playerIndex)"
-
-
-
-              >
-
-
-
-                {{ token.tokenIndex + 1 }}
-
-
-
-              </div>
-
-
-
+                *ngFor="let token of tokens; let ti = index"
+                type="button"
+                class="token"
+                [ngClass]="getPlayerColorName(pi)"
+                [class.stacked]="tokens.length > 1"
+                [class.movable]="canMove(token.tokenIndex, pi)"
+                [style.transform]="getStackTransform(tokens.length, ti)"
+                [attr.aria-disabled]="!canMove(token.tokenIndex, pi)"
+                [attr.aria-label]="tokenLabel(pi, token.tokenIndex)"
+                (click)="move(token.tokenIndex, pi)"
+              ></button>
             </ng-container>
-
-
-
-            <div class="center-logo" *ngIf="centerFinishedTokens().length === 0">
-
-
-
-              <strong>LUDO</strong>
-
-
-
-              <small>ONLINE</small>
-
-
-
-            </div>
-
-
-
           </div>
 
-
-
-        </div>
-
-
-
-        <!-- FOUR-PLAYER CONTROL BAR -->
-
-
-
-        <div class="board-controls">
-
-
-
-          <div class="player-strip">
-
-
-
-            <div
-
-
-
-              *ngFor="
-
-
-
-                let p of game.players;
-
-
-
-                let pi = index
-
-
-
-              "
-
-
-
-              class="mini-player"
-
-
-
-              [class.mini-active]="
-
-
-
-                game.currentPlayer === pi
-
-
-
-              "
-
-
-
-              [class.mini-you]="
-
-
-
-                p.id === myId
-
-
-
-              "
-
-
-
-           >
-
-
-
-              <span
-
-
-
-                class="mini-token"
-
-
-
-                [style.background]="
-
-
-
-                  getPlayerColor(pi)
-
-
-
-                "
-
-
-
-             ></span>
-
-
-
-              <span class="mini-player-name">
-
-
-
-                {{ p.id === myId ? 'You' : p.name }}
-
-
-
-              </span>
-
-
-
-              <span
-
-
-
-                class="mini-turn"
-
-
-
-                *ngIf="
-
-
-
-                  game.currentPlayer === pi &&
-
-
-
-                  game.status === 'PLAYING'
-
-
-
-                "
-
-
-
-             >
-
-
-
-                ●
-
-
-
-              </span>
-
-
-
+          <!-- HOME -->
+          <div
+            class="home-area"
+            [ngClass]="[getHomeClass(pi), getPlayerColorName(pi)]"
+            [class.active]="isCurrentPlayer(pi) && game.status === 'PLAYING'"
+          >
+            <div class="home-inner">
+              <div class="home-slot" *ngFor="let tokenIndex of [0,1,2,3]">
+                <button
+                  *ngIf="homeTokenVisible(pi, tokenIndex)"
+                  type="button"
+                  class="home-token"
+                  [ngClass]="getPlayerColorName(pi)"
+                  [class.movable]="canMove(tokenIndex, pi)"
+                  [attr.aria-disabled]="!canMove(tokenIndex, pi)"
+                  [attr.aria-label]="tokenLabel(pi, tokenIndex)"
+                  (click)="move(tokenIndex, pi)"
+                ></button>
+              </div>
             </div>
-
-
-
           </div>
-
-
-
-          <!-- DICE -->
-
-
-
-          <button
-
-
-
-            class="board-dice"
-
-
-
-            [class.rolling]="diceRolling"
-
-
-
-            [class.rolled]="
-
-
-
-              !diceRolling &&
-
-
-
-              displayDice != null
-
-
-
-            "
-
-
-
-            [disabled]="
-
-
-
-              game.status !== 'PLAYING' ||
-
-
-
-              !isMine() ||
-
-
-
-              game.dice != null ||
-
-
-
-              movingToken
-
-
-
-            "
-
-
-
-            (click)="roll()"
-
-
-
-            aria-label="Roll dice"
-
-
-
-         >
-
-
-
-            <span
-
-
-
-              class="dice-face"
-
-
-
-              *ngIf="
-
-
-
-                displayDice == null
-
-
-
-              "
-
-
-
-           >
-
-
-
-              🎲
-
-
-
-            </span>
-
-
-
-            <span
-
-
-
-              class="dice-face"
-
-
-
-              *ngIf="
-
-
-
-                diceRolling
-
-
-
-              "
-
-
-
-           >
-
-
-
-              {{ diceFace(displayDice || 1) }}
-
-
-
-            </span>
-
-
-
-            <span
-
-
-
-              class="dice-face dice-final-number"
-
-
-
-              *ngIf="
-
-
-
-                !diceRolling &&
-
-
-
-                displayDice != null
-
-
-
-              "
-
-
-
-           >
-
-
-
-              {{ displayDice }}
-
-
-
-            </span>
-
-
-
-          </button>
-
-
-
+        </ng-container>
+
+        <!-- CENTRE -->
+        <div class="center">
+          <div
+            *ngFor="let token of centerFinishedTokens(); trackBy: trackCenterToken"
+            class="center-finished-coin"
+            [ngClass]="[getPlayerColorName(token.playerIndex), centerCoinClass(token.playerIndex, token.tokenIndex)]"
+            [style.--i]="token.tokenIndex"
+          ></div>
+          <div class="center-logo">🏆</div>
         </div>
-
-
-
       </div>
 
-
-
+      <div class="invite" *ngIf="game.status === 'WAITING'">
+        <p>Share this code with a friend</p>
+        <strong>{{ game.roomCode }}</strong>
+        <button type="button" class="g-copy" (click)="copyRoomCode()">{{ copiedRoom ? '✓ Copied' : 'Copy code' }}</button>
+      </div>
     </div>
 
-
-
-    <!-- TURN / SECONDARY ROLL -->
-
-
-
-    <div class="controls">
-
-
-
-      <div class="turn">
-
-
-
-        {{ playerStatus() }}
-
-
-
-      </div>
-
-
-
+    <!-- DICE -->
+    <div class="dock">
       <button
-
-
-
-        class="roll-button"
-
-
-
-        [disabled]="
-
-
-
-          game.status !== 'PLAYING' ||
-
-
-
-          !isMine() ||
-
-
-
-          game.dice != null ||
-
-
-
-          movingToken
-
-
-
-        "
-
-
-
+        type="button"
+        class="die"
+        [class.rolling]="diceRolling"
+        [attr.data-n]="displayDice || 1"
+        [disabled]="game.status !== 'PLAYING' || !isMine() || game.dice != null || movingToken || diceRolling"
+        [attr.aria-label]="displayDice ? 'Roll dice, last roll ' + displayDice : 'Roll dice'"
         (click)="roll()"
-
-
-
-     >
-
-
-
-        🎲 Roll Dice
-
-
-
-      </button>
-
-
-
+      ><i *ngFor="let n of [1,2,3,4,5,6,7,8,9]"></i></button>
+      <div class="dock-text" aria-live="polite">
+        <div class="dock-status">{{ playerStatus() }}</div>
+        <div class="dock-hint">
+          <ng-container *ngIf="isMine() && game.status === 'PLAYING'">{{ game.dice != null ? 'Choose a token to move' : 'Tap the dice to roll' }}</ng-container>
+        </div>
+        <p class="error" *ngIf="error">{{ error }}</p>
+      </div>
     </div>
-
-
-
-    <div
-
-
-
-      class="game-message"
-
-
-
-      *ngIf="game.status === 'WAITING'"
-
-
-
-   >
-
-
-
-      Waiting for another player...
-
-
-
-    </div>
-
-
 
     <!-- GRAND WINNER POPUP -->
 
@@ -2446,32 +941,6 @@
 
 
     </div>
-
-
-
-    <p
-
-
-
-      class="error"
-
-
-
-      *ngIf="error"
-
-
-
-   >
-
-
-
-      {{ error }}
-
-
-
-    </p>
-
-
 
   </section>
 
